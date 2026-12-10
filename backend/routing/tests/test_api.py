@@ -73,6 +73,13 @@ def mocked_services(upstream):
     return upstream
 
 
+def test_root_redirects_to_api_index(client):
+    response = client.get("/")
+    assert response.status_code == 302 and response["Location"] == "/api/"
+    body = client.get("/api/").json()
+    assert body["endpoints"]["analyze"] == "POST /api/routes/analyze/"
+
+
 def test_health(client):
     response = client.get("/api/health/")
     assert response.status_code == 200

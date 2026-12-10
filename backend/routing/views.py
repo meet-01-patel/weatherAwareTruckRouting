@@ -9,6 +9,23 @@ from .services.http import routing_provider_name, run_async
 MIN_AUTOCOMPLETE_CHARS = 3
 
 
+class ApiIndexView(APIView):
+    """GET /api/ (and / redirects here): what this service is and its endpoints."""
+
+    def get(self, request):
+        return Response(
+            {
+                "service": "Weather-Aware Truck Routing API",
+                "endpoints": {
+                    "health": "GET /api/health/",
+                    "autocomplete": "GET /api/geocode/autocomplete/?q=…",
+                    "analyze": "POST /api/routes/analyze/",
+                    "corridor_heatmap": "POST /api/weather/corridor-heatmap/",
+                },
+            }
+        )
+
+
 class HealthView(APIView):
     def get(self, request):
         return Response(

@@ -28,14 +28,20 @@ def env_list(name: str, default: str) -> list[str]:
     return [item.strip() for item in os.environ.get(name, default).split(",") if item.strip()]
 
 
+# Vercel sets VERCEL=1 and Render sets RENDER=true. On those platforms, default to
+# production-safe settings so a missing DJANGO_DEBUG can't expose Django's debug pages.
+ON_HOSTING_PLATFORM = bool(os.environ.get("VERCEL") or os.environ.get("RENDER"))
+
 DEV_SECRET_KEY = "django-insecure-dev-only-change-me"
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", DEV_SECRET_KEY)
-DEBUG = env_bool("DJANGO_DEBUG", True)
+DEBUG = env_bool("DJANGO_DEBUG", not ON_HOSTING_PLATFORM)
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
 
-# Render injects the service's public hostname.
-if render_host := os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
-    ALLOWED_HOSTS.append(render_host)
+# Trust the public hostnames the platform reports for this deployment: Render's
+# service URL, plus Vercel's production domain, branch URL and per-deployment URL.
+for _host_var in ("RENDER_EXTERNAL_HOSTNAME", "VERCEL_PROJECT_PRODUCTION_URL", "VERCEL_BRANCH_URL", "VERCEL_URL"):
+    if _host := os.environ.get(_host_var):
+        ALLOWED_HOSTS.append(_host)
 
 if not DEBUG:
     if SECRET_KEY == DEV_SECRET_KEY:

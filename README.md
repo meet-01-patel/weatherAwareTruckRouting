@@ -294,17 +294,26 @@ frontend/src/
 
 ## Deploying
 
-The API goes to Render, using the blueprint in `render.yaml`:
+Both halves can run on Vercel, as two projects from this repository.
 
-1. In Render, choose **New → Blueprint** and pick this repository. The blueprint builds `backend/`, runs gunicorn, generates `DJANGO_SECRET_KEY` and health-checks `/api/health/`.
-2. Set `CORS_ALLOWED_ORIGINS` to the frontend URL, e.g. `https://weather-truck-routing.vercel.app`. Optionally set `MAPBOX_TOKEN`.
+**API (Vercel):**
 
-The frontend goes to Vercel:
+1. **Add New → Project**, choose this repository and set the **Root Directory** to `backend`. Vercel detects Django from `manage.py` and serves `config.wsgi`.
+2. Set the environment variables:
+   - `DJANGO_SECRET_KEY`: a random string, e.g. from `python3 -c "import secrets; print(secrets.token_urlsafe(50))"`.
+   - `CORS_ALLOWED_ORIGINS`: the frontend's URL.
+   - `MAPBOX_TOKEN`: optional.
+3. Check `https://<api>.vercel.app/api/health/`.
 
-1. Import the repository and set the **Root Directory** to `frontend`. The Vite preset and `vercel.json` handle the build and asset caching.
-2. Set `VITE_API_BASE_URL` to the Render URL plus `/api`, e.g. `https://weather-truck-routing-api.onrender.com/api`.
+On Vercel and Render, `DEBUG` defaults to off. The settings also trust the hostnames the platform reports (`VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_BRANCH_URL`, `VERCEL_URL`, `RENDER_EXTERNAL_HOSTNAME`), so a custom domain is the only one you need to add to `DJANGO_ALLOWED_HOSTS`.
 
-Render's free plan sleeps when idle, so the first request after a pause can take about 30 s.
+**API (Render), as an alternative:** choose **New → Blueprint**, pick this repository, and set `CORS_ALLOWED_ORIGINS`. `render.yaml` handles the rest. The free plan sleeps when idle, so the first request after a pause can take about 30–60 s.
+
+**Frontend (Vercel):**
+
+1. Import the repository again with the **Root Directory** set to `frontend`.
+2. Set `VITE_API_BASE_URL` to the API URL plus `/api`.
+3. Redeploy whenever you change it, because Vite bakes it in at build time.
 
 ## Known limitations
 
