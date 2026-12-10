@@ -113,7 +113,7 @@ export interface HeatmapResponse {
   load_weight_lbs: number
 }
 
-export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api'
+export const API_BASE_URL: string = import.meta.env.BACKEND_BASE_URL ?? 'http://localhost:8000/api'
 
 const http = axios.create({ baseURL: API_BASE_URL, timeout: 90_000 })
 

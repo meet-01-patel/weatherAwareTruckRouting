@@ -232,7 +232,7 @@ When the via point sits off the natural road, the router often drives up to it a
 
 ```bash
 cd frontend
-cp .env.example .env.local    # VITE_API_BASE_URL, defaults to http://localhost:8000/api
+cp .env.example .env.local    # BACKEND_BASE_URL, defaults to http://localhost:8000/api
 npm run dev                   # dev server
 npm run lint && npm run build # type-check, lint (incl. React Compiler rules), production build
 ```
@@ -312,7 +312,7 @@ On Vercel and Render, `DEBUG` defaults to off. The settings also trust the hostn
 **Frontend (Vercel):**
 
 1. Import the repository again with the **Root Directory** set to `frontend`.
-2. Set `VITE_API_BASE_URL` to the API URL plus `/api`.
+2. Set `BACKEND_BASE_URL` to the API URL plus `/api`.
 3. Redeploy whenever you change it, because Vite bakes it in at build time.
 
 ## Known limitations

@@ -4,7 +4,7 @@ This is a React 19 + TypeScript app built with Vite. It uses Tailwind v4, MapLib
 
 ```bash
 npm install
-cp .env.example .env.local   # VITE_API_BASE_URL (default http://localhost:8000/api)
+cp .env.example .env.local   # BACKEND_BASE_URL (default http://localhost:8000/api)
 npm run dev                  # http://localhost:5173
 npm run lint                 # ESLint, including the React Compiler rules
 npm run build                # type-check + production build into dist/
