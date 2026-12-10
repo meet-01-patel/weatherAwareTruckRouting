@@ -113,7 +113,8 @@ export interface HeatmapResponse {
   load_weight_lbs: number
 }
 
-export const API_BASE_URL: string = import.meta.env.BACKEND_BASE_URL ?? 'http://localhost:8000/api'
+// Vite only exposes variables prefixed with VITE_ to browser code, and reads them at build time.
+export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api'
 
 const http = axios.create({ baseURL: API_BASE_URL, timeout: 90_000 })
 
@@ -136,9 +137,13 @@ export async function searchPlaces(query: string, signal?: AbortSignal): Promise
 export function getErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     if (!error.response) {
-      return error.code === 'ECONNABORTED'
-        ? 'The request timed out. The weather service may be slow; please try again.'
-        : `Cannot reach the routing API at ${API_BASE_URL}. Is the backend running?`
+      if (error.code === 'ECONNABORTED') {
+        return 'The request timed out. The weather service may be slow; please try again.'
+      }
+      if (isLocalApiOnDeployedSite()) {
+        return 'This site was built without VITE_API_BASE_URL, so it is calling a backend on your own computer. Set VITE_API_BASE_URL to the deployed API (…/api) and redeploy.'
+      }
+      return `Cannot reach the routing API at ${API_BASE_URL}. Is the backend running?`
     }
     const data: unknown = error.response.data
     if (data && typeof data === 'object') {
@@ -152,6 +157,11 @@ export function getErrorMessage(error: unknown): string {
     return `Request failed (HTTP ${error.response.status}).`
   }
   return error instanceof Error ? error.message : 'Something went wrong.'
+}
+
+function isLocalApiOnDeployedSite(): boolean {
+  const isLocal = (host: string) => host === 'localhost' || host === '127.0.0.1'
+  return isLocal(new URL(API_BASE_URL, window.location.href).hostname) && !isLocal(window.location.hostname)
 }
 
 function humanizeField(field: string): string {
